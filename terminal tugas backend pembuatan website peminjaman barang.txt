@@ -1,0 +1,420 @@
+﻿Setting environment for using XAMPP for Windows.
+User@LAPTOP-85N52J8C c:\xampp
+# mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 46
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> SHOW TABLES;
+ERROR 1046 (3D000): No database selected
+MariaDB [(none)]> show database;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'database' at line 1
+MariaDB [(none)]> use db_peminjaman_barang;
+Database changed
+MariaDB [db_peminjaman_barang]> SHOW TABLES;
++--------------------------------+
+| Tables_in_db_peminjaman_barang |
++--------------------------------+
+| barang                         |
+| kategori                       |
+| log_aktivitas                  |
+| peminjaman                     |
+| pengembalian                   |
+| users                          |
+| v_inventaris_barang            |
+| v_laporan_peminjaman           |
++--------------------------------+
+8 rows in set (0.002 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT * FROM users;
++---------+---------------+----------+------------------------------------------------------------------+----------+--------------+--------+---------------------+
+| id_user | nama_lengkap  | username | password                                                         | role     | no_telp      | status | created_at          |
++---------+---------------+----------+------------------------------------------------------------------+----------+--------------+--------+---------------------+
+|       1 | Administrator | admin    | 240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9 | admin    | 081200000001 | aktif  | 2026-12-08 18:22:22 |
+|       2 | Budi Petugas  | petugas1 | 2dad904f71aa0dcf6ea1addaa084a5865ffe448e4d3f900668e1cc7e7b6153d7 | petugas  | 081200000002 | aktif  | 2026-12-08 18:22:22 |
+|       3 | Siti Aminah   | siswa1   | ca82d8a67832679fdc39c9156f087e31236b833ee7371eb3d6e081aeb90016c9 | peminjam | 081200000003 | aktif  | 2026-12-08 18:22:22 |
+|       4 | Andi Pratama  | siswa2   | ca82d8a67832679fdc39c9156f087e31236b833ee7371eb3d6e081aeb90016c9 | peminjam | 081200000004 | aktif  | 2026-12-08 18:22:22 |
++---------+---------------+----------+------------------------------------------------------------------+----------+--------------+--------+---------------------+
+4 rows in set (0.002 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT * FROM kategori;
++-------------+---------------+----------------------------------+
+| id_kategori | nama_kategori | deskripsi                        |
++-------------+---------------+----------------------------------+
+|           1 | Komputer      | Perangkat komputer dan periferal |
+|           2 | Jaringan      | Perangkat jaringan komputer      |
+|           3 | Elektronika   | Peralatan praktik elektronika    |
+|           4 | Presentasi    | Perangkat presentasi             |
++-------------+---------------+----------------------------------+
+4 rows in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT * FROM barang;
++-----------+-------------+-------------+---------+--------------------+------+--------------+------------+
+| id_barang | id_kategori | kode_barang | barcode | nama_barang        | stok | kondisi      | keterangan |
++-----------+-------------+-------------+---------+--------------------+------+--------------+------------+
+|         1 |           1 | BRG-001     | BRG-001 | Laptop Praktik     |   10 | baik         | NULL       |
+|         2 |           1 | BRG-002     | BRG-002 | Mouse USB          |   15 | baik         | NULL       |
+|         3 |           2 | BRG-003     | BRG-003 | Router MikroTik    |    5 | baik         | NULL       |
+|         4 |           2 | BRG-004     | BRG-004 | Switch 8 Port      |    6 | baik         | NULL       |
+|         5 |           2 | BRG-005     | BRG-005 | Crimping Tool      |    8 | baik         | NULL       |
+|         6 |           3 | BRG-006     | BRG-006 | Multimeter Digital |    6 | baik         | NULL       |
+|         7 |           3 | BRG-007     | BRG-007 | Solder Set         |    5 | rusak ringan | NULL       |
+|         8 |           4 | BRG-008     | BRG-008 | Proyektor          |    3 | baik         | NULL       |
++-----------+-------------+-------------+---------+--------------------+------+--------------+------------+
+8 rows in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT fn_hitung_denda(
+    -> '2026-03-10','2026-03-15',3
+    -> );
++------------------------------------------------+
+| fn_hitung_denda(
+'2026-03-10','2026-03-15',3
+) |
++------------------------------------------------+
+|                                       30000.00 |
++------------------------------------------------+
+1 row in set (0.017 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT fn_hitung_denda(
+    -> '2026-03-10','2026-03-08',3
+    -> );
++------------------------------------------------+
+| fn_hitung_denda(
+'2026-03-10','2026-03-08',3
+) |
++------------------------------------------------+
+|                                           0.00 |
++------------------------------------------------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_ajukan_peminjaman(
+    -> 4, 3, 2, CURDATE(),
+    -> DATE_ADD(CURDATE(), INTERVAL 2 DAY)
+    -> );
++--------------------+
+| id_peminjaman_baru |
++--------------------+
+|                  1 |
++--------------------+
+1 row in set (0.022 sec)
+
+Query OK, 3 rows affected (0.024 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_setujui_peminjaman(1, 2);
++--------------------------------+
+| pesan                          |
++--------------------------------+
+| BERHASIL: Peminjaman disetujui |
++--------------------------------+
+1 row in set (0.021 sec)
+
+Query OK, 5 rows affected (0.023 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT stok FROM barang WHERE id_barang = 3;
++------+
+| stok |
++------+
+|    3 |
++------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_proses_pengembalian(
+    -> 1, 2,
+    -> DATE_ADD(CURDATE(), INTERVAL 6 DAY),
+    -> 'baik'
+    -> );
++----------------+----------+
+| hari_terlambat | denda    |
++----------------+----------+
+|              4 | 16000.00 |
++----------------+----------+
+1 row in set (0.008 sec)
+
+Query OK, 6 rows affected (0.010 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT * FROM pengembalian;
++-----------------+---------------+------------+-------------+-----------------+----------------+----------+---------+
+| id_pengembalian | id_peminjaman | id_petugas | tgl_kembali | kondisi_kembali | hari_terlambat | denda    | catatan |
++-----------------+---------------+------------+-------------+-----------------+----------------+----------+---------+
+|               1 |             1 |          2 | 2026-12-14  | baik            |              4 | 16000.00 | NULL    |
++-----------------+---------------+------------+-------------+-----------------+----------------+----------+---------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT stok FROM barang WHERE id_barang = 3;
++------+
+| stok |
++------+
+|    5 |
++------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT status FROM peminjaman
+    -> WHERE id_peminjaman = 1;
++--------------+
+| status       |
++--------------+
+| dikembalikan |
++--------------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_ajukan_peminjaman(
+    -> 3, 8, 5, CURDATE(),
+    -> DATE_ADD(CURDATE(), INTERVAL 2 DAY)
+    -> );
++--------------------+
+| id_peminjaman_baru |
++--------------------+
+|                  2 |
++--------------------+
+1 row in set (0.009 sec)
+
+Query OK, 3 rows affected (0.011 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_setujui_peminjaman(2, 2);
++-----------------------------+
+| pesan                       |
++-----------------------------+
+| GAGAL: Stok tidak mencukupi |
++-----------------------------+
+1 row in set (0.001 sec)
+
+Query OK, 2 rows affected (0.002 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_tolak_peminjaman(
+    -> 2, 2, 'Stok tidak mencukupi'
+    -> );
++------------------------------+
+| pesan                        |
++------------------------------+
+| BERHASIL: Peminjaman ditolak |
++------------------------------+
+1 row in set (0.016 sec)
+
+Query OK, 2 rows affected (0.018 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_ajukan_peminjaman(3,1,1,CURDATE(),DATE_ADD(CURDATE(),INTERVAL 3 DAY));
++--------------------+
+| id_peminjaman_baru |
++--------------------+
+|                  3 |
++--------------------+
+1 row in set (0.007 sec)
+
+Query OK, 3 rows affected (0.009 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_ajukan_peminjaman(3,2,1,CURDATE(),DATE_ADD(CURDATE(),INTERVAL 3 DAY));
++--------------------+
+| id_peminjaman_baru |
++--------------------+
+|                  4 |
++--------------------+
+1 row in set (0.016 sec)
+
+Query OK, 3 rows affected (0.017 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_ajukan_peminjaman(3,4,1,CURDATE(),DATE_ADD(CURDATE(),INTERVAL 3 DAY));
++--------------------+
+| id_peminjaman_baru |
++--------------------+
+|                  5 |
++--------------------+
+1 row in set (0.007 sec)
+
+Query OK, 3 rows affected (0.009 sec)
+
+MariaDB [db_peminjaman_barang]> CALL sp_ajukan_peminjaman(3,5,1,CURDATE(),DATE_ADD(CURDATE(),INTERVAL 3 DAY));
+ERROR 1644 (45000): GAGAL: Maksimal 3 peminjaman aktif
+MariaDB [db_peminjaman_barang]> SELECT COUNT(*) FROM log_aktivitas;
++----------+
+| COUNT(*) |
++----------+
+|        8 |
++----------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT fn_pinjam_aktif(3), fn_pinjam_aktif(4);
++--------------------+--------------------+
+| fn_pinjam_aktif(3) | fn_pinjam_aktif(4) |
++--------------------+--------------------+
+|                  3 |                  0 |
++--------------------+--------------------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> START TRANSACTION;
+Query OK, 0 rows affected (0.000 sec)
+
+MariaDB [db_peminjaman_barang]> UPDATE barang SET stok = stok - 3
+    -> WHERE id_barang = 5;
+Query OK, 1 row affected (0.014 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [db_peminjaman_barang]> SELECT stok FROM barang WHERE id_barang = 5;
++------+
+| stok |
++------+
+|    5 |
++------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> ROLLBACK;
+Query OK, 0 rows affected (0.015 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT stok FROM barang WHERE id_barang = 5;
++------+
+| stok |
++------+
+|    8 |
++------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> START TRANSACTION;
+Query OK, 0 rows affected (0.000 sec)
+
+MariaDB [db_peminjaman_barang]> UPDATE barang SET stok = stok - 2
+    -> WHERE id_barang = 5;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [db_peminjaman_barang]> SELECT stok FROM barang WHERE id_barang = 5;
++------+
+| stok |
++------+
+|    6 |
++------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> COMMIT;
+Query OK, 0 rows affected (0.015 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT stok FROM barang WHERE id_barang = 5;
++------+
+| stok |
++------+
+|    6 |
++------+
+1 row in set (0.001 sec)
+
+MariaDB [db_peminjaman_barang]> UPDATE barang SET stok = stok + 2
+    -> WHERE id_barang = 5;
+Query OK, 1 row affected (0.015 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [db_peminjaman_barang]> UPDATE barang SET stok = -1
+    -> WHERE id_barang = 5;
+ERROR 1644 (45000): Stok alat tidak boleh negatif
+MariaDB [db_peminjaman_barang]> INSERT INTO peminjaman
+    -> (id_user,id_barang,id_petugas,jumlah,tgl_pinjam,tgl_kembali_rencana,status)
+    -> VALUES (
+    -> 4,6,2,1,
+    -> DATE_SUB(CURDATE(),INTERVAL 10 DAY),
+    -> DATE_SUB(CURDATE(),INTERVAL 5 DAY),
+    -> 'disetujui'
+    -> );
+Query OK, 1 row affected (0.004 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT * FROM v_laporan_peminjaman;
++---------------+--------------+--------------------+---------------+--------+------------+---------------------+-------------+----------+--------------+
+| id_peminjaman | peminjam     | nama_barang        | nama_kategori | jumlah | tgl_pinjam | tgl_kembali_rencana | tgl_kembali | denda    | status       |
++---------------+--------------+--------------------+---------------+--------+------------+---------------------+-------------+----------+--------------+
+|             2 | Siti Aminah  | Proyektor          | Presentasi    |      5 | 2026-12-08 | 2026-12-10          | NULL        |     0.00 | ditolak      |
+|             3 | Siti Aminah  | Laptop Praktik     | Komputer      |      1 | 2026-12-08 | 2026-12-11          | NULL        |     0.00 | menunggu     |
+|             4 | Siti Aminah  | Mouse USB          | Komputer      |      1 | 2026-12-08 | 2026-12-11          | NULL        |     0.00 | menunggu     |
+|             5 | Siti Aminah  | Switch 8 Port      | Jaringan      |      1 | 2026-12-08 | 2026-12-11          | NULL        |     0.00 | menunggu     |
+|             1 | Andi Pratama | Router MikroTik    | Jaringan      |      2 | 2026-12-08 | 2026-12-10          | 2026-12-14  | 16000.00 | dikembalikan |
+|             6 | Andi Pratama | Multimeter Digital | Elektronika   |      1 | 2026-11-28 | 2026-12-03          | NULL        |     0.00 | disetujui    |
++---------------+--------------+--------------------+---------------+--------+------------+---------------------+-------------+----------+--------------+
+6 rows in set (0.016 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT * FROM v_inventaris_barang;
++-----------+-------------+---------+--------------------+---------------+--------------+---------------+-----------------+------------+
+| id_barang | kode_barang | barcode | nama_barang        | nama_kategori | kondisi      | stok_tersedia | sedang_dipinjam | total_aset |
++-----------+-------------+---------+--------------------+---------------+--------------+---------------+-----------------+------------+
+|         1 | BRG-001     | BRG-001 | Laptop Praktik     | Komputer      | baik         |            10 |               0 |         10 |
+|         2 | BRG-002     | BRG-002 | Mouse USB          | Komputer      | baik         |            15 |               0 |         15 |
+|         3 | BRG-003     | BRG-003 | Router MikroTik    | Jaringan      | baik         |             5 |               0 |          5 |
+|         4 | BRG-004     | BRG-004 | Switch 8 Port      | Jaringan      | baik         |             6 |               0 |          6 |
+|         5 | BRG-005     | BRG-005 | Crimping Tool      | Jaringan      | baik         |             8 |               0 |          8 |
+|         6 | BRG-006     | BRG-006 | Multimeter Digital | Elektronika   | baik         |             6 |               1 |          7 |
+|         7 | BRG-007     | BRG-007 | Solder Set         | Elektronika   | rusak ringan |             5 |               0 |          5 |
+|         8 | BRG-008     | BRG-008 | Proyektor          | Presentasi    | baik         |             3 |               0 |          3 |
++-----------+-------------+---------+--------------------+---------------+--------------+---------------+-----------------+------------+
+8 rows in set (0.014 sec)
+
+MariaDB [db_peminjaman_barang]> INSERT INTO barang
+    -> (id_kategori,kode_barang,nama_barang,stok)
+    -> VALUES
+    -> (1,'BRG-009','Keyboard USB',12);
+Query OK, 1 row affected (0.015 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT * FROM v_inventaris_barang
+    -> WHERE kode_barang = 'BRG-009';
++-----------+-------------+---------+--------------+---------------+---------+---------------+-----------------+------------+
+| id_barang | kode_barang | barcode | nama_barang  | nama_kategori | kondisi | stok_tersedia | sedang_dipinjam | total_aset |
++-----------+-------------+---------+--------------+---------------+---------+---------------+-----------------+------------+
+|         9 | BRG-009     | BRG-009 | Keyboard USB | Komputer      | baik    |            12 |               0 |         12 |
++-----------+-------------+---------+--------------+---------------+---------+---------------+-----------------+------------+
+1 row in set (0.002 sec)
+                                SELECT
+    ->     b.nama_barang,
+    ->     b.stok
+    -> FROM barang AS b
+    -> WHERE b.stok > (
+    ->     SELECT AVG(stok)
+    ->     FROM barang
+    -> );
++----------------+------+
+| nama_barang    | stok |
++----------------+------+
+| Laptop Praktik |   10 |
+| Mouse USB      |   15 |
+| Crimping Tool  |    8 |
+| Keyboard USB   |   12 |
++----------------+------+
+4 rows in set (0.018 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT
+    ->     u.nama_lengkap AS peminjam,
+    ->     SUM(pg.denda) AS total_denda
+    -> FROM pengembalian pg
+    -> JOIN peminjaman p
+    ->     ON pg.id_peminjaman = p.id_peminjaman
+    -> JOIN users u
+    ->     ON p.id_user = u.id_user
+    -> GROUP BY u.id_user, u.nama_lengkap
+    -> HAVING SUM(pg.denda) > 0;
++--------------+-------------+
+| peminjam     | total_denda |
++--------------+-------------+
+| Andi Pratama |    16000.00 |
++--------------+-------------+
+1 row in set (0.006 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT
+    ->     id_peminjaman,
+    ->     tgl_kembali_rencana,
+    ->     DATEDIFF(CURDATE(), tgl_kembali_rencana) AS hari_terlambat
+    -> FROM peminjaman
+    -> WHERE status = 'disetujui'
+    -> AND tgl_kembali_rencana < CURDATE();
++---------------+---------------------+----------------+
+| id_peminjaman | tgl_kembali_rencana | hari_terlambat |
++---------------+---------------------+----------------+
+|             6 | 2026-12-03          |              5 |
++---------------+---------------------+----------------+
+1 row in set (0.002 sec)
+
+MariaDB [db_peminjaman_barang]> SELECT *
+    -> FROM v_inventaris_barang
+    -> WHERE id_barang = 6;
++-----------+-------------+---------+--------------------+---------------+---------+---------------+-----------------+------------+
+| id_barang | kode_barang | barcode | nama_barang        | nama_kategori | kondisi | stok_tersedia | sedang_dipinjam | total_aset |
++-----------+-------------+---------+--------------------+---------------+---------+---------------+-----------------+------------+
+|         6 | BRG-006     | BRG-006 | Multimeter Digital | Elektronika   | baik    |             6 |               1 |          7 |
++-----------+-------------+---------+--------------------+---------------+---------+---------------+-----------------+------------+
+1 row in set (0.018 sec)
+
+MariaDB [db_peminjaman_barang]>
