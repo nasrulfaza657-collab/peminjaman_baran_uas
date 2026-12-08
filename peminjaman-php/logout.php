@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/includes/functions.php'; if(current_user()) log_activity($conn,current_user()['id_user'],'LOGOUT','Pengguna keluar dari sistem'); $_SESSION=[];session_destroy();header('Location: login.php');exit;
